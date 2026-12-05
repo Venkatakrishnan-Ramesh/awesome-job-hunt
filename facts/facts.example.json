@@ -1,0 +1,46 @@
+{
+  "_note": "Copy to private/facts.json and fill with YOUR verified facts. Every claim on a resume, profile or outreach message must trace to an entry here. private/ is gitignored.",
+  "contact": {
+    "name": "Your Name",
+    "email": "you@example.com",
+    "location": "City, Country",
+    "links": ["https://github.com/you", "https://www.linkedin.com/in/you"]
+  },
+  "experience": [
+    {
+      "company": "Example Corp",
+      "title": "Software Engineer",
+      "dates": "Jan 2024 - Present",
+      "bullets": [
+        {
+          "id": "example_rag",
+          "src": "where this fact was verified (repo, tracker ticket, manager confirmation)",
+          "text": "Built and deployed an internal RAG assistant used by 50+ engineers"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "example_project",
+      "name": "example-project",
+      "url": "https://github.com/you/example-project",
+      "src": "numbers reproduced locally with `make bench` on YYYY-MM-DD",
+      "text": "One verified sentence with a measured result"
+    }
+  ],
+  "claim_rules": {
+    "banned": [
+      {"pattern": "83\\+\\s*repo", "reason": "count never verified"},
+      {"pattern": "blue[- ]green", "reason": "planned, never delivered"},
+      {"pattern": "\\bled\\b.*rollout", "reason": "you contributed; someone else owned it"}
+    ],
+    "qualifiers": [
+      {"subject": "Nightwatch", "must_include": ["shadow testing", "shadow mode"]},
+      {"subject": "ReleaseBot", "must_include": ["contributed"]}
+    ]
+  },
+  "unverified": [
+    "Free-text notes on claims that are NOT safe to make yet, and why."
+  ]
+}

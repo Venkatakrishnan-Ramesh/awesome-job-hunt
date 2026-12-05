@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Name - Resume</title>
+<!-- One-page, single-column, ATS-safe layout. Copy to private/resume.html, replace the
+     placeholder text with lines from private/facts.json, then: resume/render.sh private/resume.html -->
+<style>
+  @page { size: Letter; margin: 0.45in 0.55in; }
+  :root { --ink: #1c2329; --muted: #5b6670; --rule: #d5dadf; --accent: #0f6b57; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; font-size: 9pt; line-height: 1.26; }
+  .kicker { color: var(--accent); font-size: 7.6pt; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+  .kicker::before { content: ""; display: inline-block; width: 26px; height: 3px; background: var(--accent); vertical-align: middle; margin-right: 10px; }
+  h1 { font-family: "Noto Serif", serif; font-weight: 400; font-size: 25pt; margin: 4px 0 1px; }
+  .title { font-weight: 700; font-size: 10.2pt; }
+  .contact { color: var(--muted); font-size: 8.4pt; margin-top: 2px; }
+  .summary { margin: 8px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  h2 { color: var(--accent); font-size: 7.8pt; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; margin: 8px 0 2px; }
+  h3 { font-size: 8.3pt; font-weight: 700; margin: 4px 0 1px; letter-spacing: .3px; text-transform: uppercase; }
+  .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .row .right { color: var(--muted); white-space: nowrap; font-size: 8.5pt; }
+  .org { font-weight: 700; font-size: 10.4pt; }
+  .sub { color: var(--muted); font-size: 8.5pt; }
+  ul { margin: 1px 0 2px; padding-left: 13px; }
+  li { margin: 0 0 1px; }
+  .label { font-weight: 700; }
+  .skills p, .compact p { margin: 0 0 2px; }
+  a { color: inherit; }
+  a.lnk { color: var(--accent); text-decoration: none; border-bottom: 0.5px solid currentColor; }
+  a.sub.lnk { font-weight: 400; font-size: 8.3pt; margin-left: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Area one / Area two / Area three</div>
+  <h1>Your Name</h1>
+  <div class="title">Current Title, Current Company</div>
+  <div class="contact">City, Country | +00 00000 00000 |
+    <a href="mailto:you@example.com">you@example.com</a> |
+    <a class="lnk" href="https://www.linkedin.com/in/you">LinkedIn</a> |
+    <a class="lnk" href="https://github.com/you">github.com/you</a></div>
+  <p class="summary">Two lines: what you build, for whom, and one verified proof point with a number.</p>
+</header>
+
+<section>
+  <h2>Experience</h2>
+  <div class="row"><span class="org">Company</span><span class="right">City | Jan 2024 - Present</span></div>
+  <div class="sub">Team | Current Title (Mon YYYY - Present); Previous Title (Mon YYYY - Mon YYYY)</div>
+  <h3>Theme one</h3>
+  <ul>
+    <li><b>Project:</b> built X that does Y, used by N people; one verified number per bullet.</li>
+    <li>Contributed directly to Z (state your real scope: built, led, contributed, piloted).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Projects</h2>
+  <div class="row"><span class="org" style="font-size:9.4pt"><a class="lnk" href="https://github.com/you/project">project</a>
+    <a class="sub lnk" href="https://github.com/you/project">github.com/you/project</a></span><span class="right">Stack, stack</span></div>
+  <ul><li>Built ... with a measured, reproducible result.</li></ul>
+</section>
+
+<section class="skills">
+  <h2>Technical toolkit</h2>
+  <p><span class="label">Engineering:</span> ...</p>
+  <p><span class="label">Cloud and delivery:</span> ...</p>
+</section>
+
+<section class="compact">
+  <h2>Education</h2>
+  <div class="row"><span><b>University</b> - Degree</span><span class="right">YYYY - YYYY</span></div>
+</section>
+</body>
+</html>
