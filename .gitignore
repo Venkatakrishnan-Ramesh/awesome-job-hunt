@@ -1,0 +1,6 @@
+private/
+out*/
+__pycache__/
+.pytest_cache/
+*.pdf
+.claude/
