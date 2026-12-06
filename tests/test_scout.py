@@ -5,17 +5,16 @@ import pytest
 from scout import hn, yc
 from scout.report import CSV_FIELDS, hn_rows, write_csv, yc_rows
 
-FIXTURE = Path(__file__).parent / "fixtures" / "yc_circuithub.html"
-COMPANY = {"name": "CircuitHub", "slug": "circuithub", "batch": "Winter 2012",
-           "team_size": 9, "all_locations": "London", "one_liner": "Electronics", "website": "https://x"}
+FIXTURE = Path(__file__).parent / "fixtures" / "yc_company.html"
+COMPANY = {"name": "Example Company", "slug": "example-company", "batch": "Winter 2012",
+           "team_size": 9, "all_locations": "London", "one_liner": "Electronics", "website": "https://example.com"}
 
 
 def test_parse_company_page_extracts_founders_and_eng_roles():
     lead = yc.build_lead(COMPANY, yc.parse_company_page(FIXTURE.read_text()))
-    assert any(f.name == "Andrew Seddon" for f in lead.founders)
-    assert lead.roles, "expected engineering roles"
-    assert all("intern" not in r.title.lower() for r in lead.roles)
-    assert lead.roles[0].url.startswith("https://www.ycombinator.com/companies/circuithub/jobs/")
+    assert [f.name for f in lead.founders] == ["Alex Example"]
+    assert [r.title for r in lead.roles] == ["Founding Engineer"]
+    assert lead.roles[0].url == "https://www.ycombinator.com/companies/example-company/jobs/founding-engineer"
 
 
 def test_parse_company_page_rejects_non_yc_html():
