@@ -15,7 +15,22 @@ real incidents during an actual job search; each one exists because something we
   accepting legal terms/attestations requires explicit approval for that specific action.
 - "Apply and let me know" authorizes applications in the agreed batch; it does not authorize
   attestations you have not shown the human, cold messages on new channels, or profile changes.
-- Never type passwords or 2FA codes. Stop at login walls and ask the human to sign in.
+- Standing approvals on job application sites (no need to ask each time):
+  - Tick required privacy-policy / account-creation consent checkboxes.
+  - Fetch email one-time login codes from the human's connected inbox and enter them.
+    Check spam too; codes can take a minute or two to arrive.
+- Still never: type account passwords, solve CAPTCHAs (slider, image, puzzle), or tick
+  attestations about eligibility, background or work authorization without showing the human.
+  At a CAPTCHA, stop and ask the human to solve it, then continue.
+
+## 2a. Applying to a role (default workflow)
+1. Read the full JD (requirements and responsibilities), not just the LinkedIn summary.
+2. Tailor a resume copy for that JD; never edit the master. Reorder sections and reword verified facts toward
+   the JD's language. Add nothing that is not in `private/facts.json`; list JD requirements you cannot
+   back up as gaps for the human instead.
+3. Run the claims check, render, and confirm exactly one page before uploading.
+4. Fill the form from facts. Show the human the filled form (or a summary of every answer) before final submit.
+5. Record it in the tracker (section 6) and note follow-up dates.
 
 ## 3. Platform limits (learned the hard way)
 - YC Work at a Startup: 5 applications per week. Queue the rest with their messages in `private/`.
