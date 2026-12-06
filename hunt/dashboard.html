@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunt Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: release board. Run bar on top, verdict tabs, one card per role: decide, open resume, apply, mark. */
+:root {
+  --bg: #f3f5f2; --surface: #ffffff; --fg: #18211e; --muted: #5b6863; --line: #d9dfdb;
+  --accent: #1f6f5c; --accent-fg: #ffffff;
+  --apply: #2b7a4b; --apply-bg: #e2f1e7; --stretch: #a5671a; --stretch-bg: #f7ead6;
+  --adjacent: #33679c; --adjacent-bg: #e1ebf6; --out: #8a5a52; --out-bg: #f3e6e3; --far: #b2493b;
+  --font-body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #111715; --surface: #18201d; --fg: #e6ece9; --muted: #95a39d; --line: #2a3531;
+  --accent: #5cc3a5; --accent-fg: #0c1311;
+  --apply: #6fd096; --apply-bg: #1d3427; --stretch: #e0a456; --stretch-bg: #3a2c18;
+  --adjacent: #82b3e6; --adjacent-bg: #1c2b3c; --out: #d79b90; --out-bg: #3a2522; --far: #e57f70; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+header { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: end; justify-content: space-between; }
+.eyebrow { font: 600 11px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 6px 0 0; font: 700 clamp(26px, 4vw, 36px)/1.1 var(--font-body); letter-spacing: -.02em; }
+.meta { color: var(--muted); font: 13px/1.5 var(--font-mono); margin-top: 6px; }
+button, .btn { font: 600 14px/1 var(--font-body); border-radius: 8px; padding: 11px 16px; cursor: pointer; text-decoration: none;
+  display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+button:hover, .btn:hover { border-color: var(--fg); }
+button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.primary:hover { filter: brightness(1.08); border-color: var(--accent); }
+button[disabled] { opacity: .55; cursor: progress; }
+.runlog { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+  font: 12.5px/1.6 var(--font-mono); color: var(--muted); max-height: 160px; overflow: auto; white-space: pre-wrap; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 22px 6px; }
+.tab { border-radius: 999px; padding: 9px 14px; font-size: 13px; }
+.tab .n { font-family: var(--font-mono); color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tab[aria-selected="true"] .n { color: var(--bg); opacity: .75; }
+.empty { padding: 40px 0; color: var(--muted); text-align: center; }
+.list { display: grid; gap: 14px; margin-top: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; min-width: 0; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.pill { font: 600 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 4px; }
+.pill.apply { color: var(--apply); background: var(--apply-bg); } .pill.stretch { color: var(--stretch); background: var(--stretch-bg); }
+.pill.adjacent { color: var(--adjacent); background: var(--adjacent-bg); } .pill.out { color: var(--out); background: var(--out-bg); }
+.new { font: 600 11px/1 var(--font-mono); color: var(--accent); }
+.small { font: 12px/1.4 var(--font-mono); color: var(--muted); }
+h3 { margin: 0; font: 600 19px/1.3 var(--font-body); text-wrap: balance; }
+h3 .co { color: var(--accent); }
+.loc { margin: 0; color: var(--muted); font-size: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.label { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 6px; }
+.meter { display: flex; align-items: center; gap: 12px; }
+.track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--line); margin-top: 16px; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); }
+.mark { position: absolute; top: -16px; bottom: -4px; width: 2px; background: var(--fg); }
+.mark span { position: absolute; top: -1px; left: 6px; white-space: nowrap; font: 11px/1 var(--font-mono); }
+.note { font: 600 12px/1 var(--font-mono); white-space: nowrap; }
+.ok { color: var(--apply); } .near { color: var(--stretch); } .far { color: var(--far); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 12px/1 var(--font-mono); padding: 5px 7px; border-radius: 4px; border: 1px solid var(--line); }
+.chip.miss { border-style: dashed; color: var(--muted); }
+.reasons { margin: 0; padding-left: 18px; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+.err { color: var(--far); font-size: 14px; }
+@media (max-width: 680px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { button, .btn { transition: border-color .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="eyebrow">Job hunt desk</span>
+      <h1>Platform, DevOps &amp; DevSecOps roles</h1>
+      <div class="meta" id="meta">Loading…</div>
+    </div>
+    <button class="primary" id="run">Run search now</button>
+  </header>
+  <div class="runlog" id="runlog" hidden></div>
+  <div class="tabs" role="tablist" aria-label="Role lists">
+    <button class="tab" role="tab" id="t-todo" data-tab="todo" aria-selected="true">To apply <span class="n" id="n-todo">0</span></button>
+    <button class="tab" role="tab" id="t-applied" data-tab="applied" aria-selected="false">Applied <span class="n" id="n-applied">0</span></button>
+    <button class="tab" role="tab" id="t-dismissed" data-tab="dismissed" aria-selected="false">Dismissed <span class="n" id="n-dismissed">0</span></button>
+    <button class="tab" role="tab" id="t-out" data-tab="out" aria-selected="false">Out of reach <span class="n" id="n-out">0</span></button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<script>
+const TOKEN = "__TOKEN__";
+const ME = 2.25;
+const RANK = { apply: 0, adjacent: 1, stretch: 2, out: 3 };
+const LABEL = { apply: "Apply now", adjacent: "Adjacent", stretch: "Stretch", out: "Out of reach" };
+let state = { jobs: {} }, tab = "todo", polling = null;
+
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  kids.flat().forEach((k) => k != null && n.append(k));
+  return n;
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Hunt-Token": TOKEN }, body: JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error((await r.json()).error || r.statusText);
+  return r.json();
+}
+function bucket(j) {
+  if (j.duplicate_of) return null;
+  if (j.status === "applied") return "applied";
+  if (j.status === "dismissed") return "dismissed";
+  if (j.verdict === "out") return j.family ? "out" : null;
+  return "todo";
+}
+function meter(j) {
+  const a = j.years_asked;
+  if (a == null) return el("div", { class: "small", text: "Years not stated in the posting" });
+  const scale = 9, gap = a - ME;
+  const cls = gap <= 0 ? "ok" : gap <= 1 ? "near" : "far";
+  const track = el("div", { class: "track" }, el("div", { class: "fill", style: `width:${Math.min(100, ME / scale * 100)}%` }),
+    el("div", { class: "mark", style: `left:${Math.min(98, a / scale * 100)}%` }, el("span", { text: `asks ${a}+` })));
+  return el("div", { class: "meter", role: "img", "aria-label": `Asks ${a} years; you have about ${ME}` }, track,
+    el("span", { class: `note ${cls}`, text: gap <= 0 ? "You meet it" : `${gap.toFixed(1)} yrs short` }));
+}
+function chips(list, cls) { return el("div", { class: "chips" }, (list || []).map((t) => el("span", { class: `chip ${cls || ""}`, text: t }))); }
+function card(j) {
+  const r = j.resume || {};
+  const head = el("div", { class: "top" }, el("span", { class: `pill ${j.verdict}`, text: LABEL[j.verdict] }),
+    j.status === "new" ? el("span", { class: "new", text: "● New" }) : null,
+    el("span", { class: "small", text: `Posted ${j.posted || "unknown"} · pay ${j.pay || "not disclosed"}` }),
+    j.closed ? el("span", { class: "small", text: "· no longer listed" }) : null);
+  const title = el("h3", {}, el("span", { class: "co", text: j.company + " " }), j.title);
+  const loc = el("p", { class: "loc", text: j.location + (j.other_locations ? ` (also: ${j.other_locations.join("; ")})` : "") });
+  const left = el("div", {}, el("div", { class: "label", text: "Experience" }), meter(j),
+    j.years_phrase ? el("div", { class: "small", style: "margin-top:6px", text: `“${j.years_phrase}”` }) : null);
+  const score = r.score_after != null
+    ? el("div", {}, el("div", { class: "label", text: "Resume match (ats.py)" }),
+        el("div", { style: "font:600 22px/1 var(--font-mono)" }, `${r.score_before} → ${r.score_after}`),
+        el("div", { class: "small", style: "margin-top:4px", text: "your current CV → tailored resume, out of 100" }))
+    : el("div", {}, el("div", { class: "label", text: "Resume" }), el("div", { class: r.error ? "err" : "small", text: r.error || "Not scored: posting lists no known skills" }));
+  const why = el("div", {}, el("div", { class: "label", text: "Why" }), el("ul", { class: "reasons" }, (j.reasons || []).concat(j.flags || []).map((t) => el("li", { text: t }))));
+  const match = el("div", {}, el("div", { class: "label", text: "Your skills it asks for" }), r.matched && r.matched.length ? chips(r.matched) : el("div", { class: "small", text: "—" }),
+    el("div", { class: "label", style: "margin-top:10px", text: "Asked, not on your resume" }), r.missing && r.missing.length ? chips(r.missing, "miss") : el("div", { class: "small", text: "Nothing obvious" }));
+  const acts = el("div", { class: "actions" });
+  if (r.pdf) acts.append(el("a", { class: "btn", href: `/resume/${encodeURIComponent(j.id)}.pdf`, target: "_blank", rel: "noopener" }, "1 · Tailored resume (PDF)"));
+  acts.append(el("a", { class: "btn primary", href: j.url, target: "_blank", rel: "noopener" }, `2 · Apply on ${j.company} ↗`));
+  const set = (s) => post("/api/status", { id: j.id, status: s }).then(load).catch((e) => alertBox(e.message));
+  if (j.status !== "applied") acts.append(el("button", { type: "button" }, "Mark applied")); else acts.append(el("button", { type: "button" }, "Undo applied"));
+  if (j.status !== "dismissed") acts.append(el("button", { type: "button" }, "Dismiss")); else acts.append(el("button", { type: "button" }, "Restore"));
+  const [b1, b2] = acts.querySelectorAll("button");
+  b1.onclick = () => set(j.status === "applied" ? "seen" : "applied");
+  b2.onclick = () => set(j.status === "dismissed" ? "seen" : "dismissed");
+  return el("article", { class: "card" }, head, title, loc, el("div", { class: "grid2" }, left, score, why, match), acts);
+}
+function outRow(j) {
+  return el("article", { class: "card" }, el("div", { class: "top" }, el("span", { class: "pill out", text: "Out of reach" }), el("span", { class: "small", text: j.location })),
+    el("h3", {}, el("span", { class: "co", text: j.company + " " }), j.title), el("ul", { class: "reasons" }, (j.reasons || []).map((t) => el("li", { text: t }))),
+    el("div", { class: "actions" }, el("a", { class: "btn", href: j.url, target: "_blank", rel: "noopener" }, "View posting ↗")));
+}
+function alertBox(msg) { const l = $("runlog"); l.hidden = false; l.textContent = msg; }
+function render() {
+  const jobs = Object.values(state.jobs || {});
+  const by = { todo: [], applied: [], dismissed: [], out: [] };
+  jobs.forEach((j) => { const b = bucket(j); if (b) by[b].push(j); });
+  const sortKey = (j) => [RANK[j.verdict], -((j.resume || {}).score_after || 0), -(Date.parse(j.posted) || 0)];
+  for (const k in by) by[k].sort((a, b) => { const x = sortKey(a), y = sortKey(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+  for (const k in by) $(`n-${k}`).textContent = by[k].length;
+  const rows = by[tab];
+  const list = $("list"); list.replaceChildren();
+  if (!state.last_run) list.append(el("div", { class: "empty", text: "No search yet. Press “Run search now”: it takes a few minutes the first time, then only new postings are read." }));
+  else if (!rows.length) list.append(el("div", { class: "empty", text: tab === "todo" ? "Nothing new to apply to. Run the search again later." : "Nothing here yet." }));
+  rows.forEach((j) => list.append(tab === "out" ? outRow(j) : card(j)));
+  $("meta").textContent = state.last_run ? `Last search ${state.last_run} · ${by.todo.filter((j) => j.status === "new").length} new since then` : "Never searched";
+}
+function showRun(run) {
+  const btn = $("run"), log = $("runlog");
+  btn.disabled = run.running; btn.textContent = run.running ? "Searching…" : "Run search now";
+  if (run.running || (run.log && run.log.length)) { log.hidden = false; log.textContent = run.log.join("\n"); log.scrollTop = log.scrollHeight; }
+  if (run.running && !polling) polling = setInterval(load, 2000);
+  if (!run.running && polling) { clearInterval(polling); polling = null; }
+}
+async function load() {
+  try {
+    const r = await fetch("/api/state"); state = await r.json(); render(); showRun(state.run || {});
+  } catch (e) { alertBox("Can't reach the local server. Start it with: hunt"); }
+}
+$("run").onclick = () => post("/api/run").then(load).catch((e) => alertBox(e.message));
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  tab = t.dataset.tab; document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === t))); render();
+});
+load();
+setInterval(() => { if (!polling) load(); }, 15000);  // pick up runs started from the terminal
+</script>
+</body>
+</html>

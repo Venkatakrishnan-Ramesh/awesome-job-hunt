@@ -10,6 +10,7 @@ Agents (Claude Code, Codex) follow [AGENTS.md](AGENTS.md); humans approve anythi
 
 | Path | What it does |
 |---|---|
+| `hunt/` | Job search desk: searches ~70 company boards (Greenhouse, Lever, Ashby, Workday), reads each posting, decides Apply / Adjacent / Stretch / Out of reach from years asked, location and visa, and writes a one-page tailored resume per role from verified facts (WeasyPrint). Local dashboard at 127.0.0.1:8765; nothing is submitted for you. Needs the hunter-skill plugin for board lists and ATS scoring. |
 | `scout/` | Finds startup founders hiring engineers: YC company pages (founders, LinkedIn/X, roles, pay, visa) and HN "Who is hiring" posts that mention founding engineers. Polite: stdlib only, 1 request/second, disk cache. |
 | `jobhunt/claims.py` | Evidence gate. Flags banned claims (unverified numbers, planned-only work) and subjects missing their scope qualifier (a pilot written as production). Exit 1 on findings. |
 | `jobhunt/fit.py` | Fit gate run before every application: GO / STRETCH / SKIP from required years, Senior/Lead titles, visa sponsorship and skill gaps in your profile. SKIP means no cold apply. |
@@ -25,6 +26,7 @@ cp facts/facts.example.json private/facts.json        # fill with YOUR verified 
 cp resume/template.html private/resume.html           # write bullets from facts.json
 resume/render.sh private/resume.html                  # claims check + 1-page PDF + link list
 
+python3 -m hunt                                       # dashboard (127.0.0.1:8765); `python3 -m hunt run` in terminal
 python3 -m scout --max-team 15 --out private/scout    # founders hiring (YC + HN)
 python3 -m scout --skip-yc --out private/scout        # HN only, seconds
 
