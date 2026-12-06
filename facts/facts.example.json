@@ -40,6 +40,13 @@
       {"subject": "ReleaseBot", "must_include": ["contributed"]}
     ]
   },
+  "fit_profile": {
+    "years": 3,
+    "home_country": "Your Country",
+    "needs_visa_abroad": true,
+    "gaps": ["DAST", "penetration testing", "SIEM", "incident response"],
+    "_note": "Read by jobhunt.fit. Gaps = skills JDs ask for that you cannot evidence yet."
+  },
   "unverified": [
     "Free-text notes on claims that are NOT safe to make yet, and why."
   ]

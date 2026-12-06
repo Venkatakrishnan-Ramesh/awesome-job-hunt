@@ -24,6 +24,15 @@ real incidents during an actual job search; each one exists because something we
   At a CAPTCHA, stop and ask the human to solve it, then continue.
 
 ## 2a. Applying to a role (default workflow)
+0. Fit gate first: save the JD as text and run
+   `python3 -m jobhunt.fit jd.txt --title "<title>" --location "<city, country>" --facts private/facts.json`.
+   - GO (exit 0): apply.
+   - STRETCH (exit 1): tell the human the reasons; prefer a warm intro (founder, hiring manager) over a cold ATS apply.
+   - SKIP (exit 2): do not apply cold. Route to a warm intro or drop it. Apply only if the human overrides
+     after seeing the reasons, and log the override in the tracker notes.
+   Why: one batch of 8 cold applications (Senior/Lead security roles in Europe, sponsorship needed,
+   pen testing/DAST asked) was rejected at the resume screen in 3 to 6 days. Seniority + visa + missing
+   hands-on skills is an automatic no; do not spend applications on it.
 1. Read the full JD (requirements and responsibilities), not just the LinkedIn summary.
 2. Tailor a resume copy for that JD; never edit the master. Reorder sections and reword verified facts toward
    the JD's language. Add nothing that is not in `private/facts.json`; list JD requirements you cannot
