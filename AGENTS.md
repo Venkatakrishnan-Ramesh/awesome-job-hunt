@@ -57,8 +57,17 @@ real incidents during an actual job search; each one exists because something we
 - The human may be driving the same browser. If the page advances on its own, stop and ask.
 - A stale automation Firefox holding the profile lock blocks every launch; ask before killing it.
 
-## 5. Privacy
+## 5. Privacy and layout
 - `private/` is gitignored: real facts, resumes, trackers, outreach drafts. Never commit it.
+- One system for every region. Region is a location filter on the fit gate, not a separate folder or agent.
+  - `private/facts.json`: fit profile and claim rules.
+  - `private/applications.csv`: the one ledger.
+  - `private/shortlists/`: candidate roles.
+  - `private/jds/`: saved JDs, also the input to the fit gate.
+  - `private/tailored/`: per-JD resumes and letters.
+  - `private/visa/`: sponsorship and degree-recognition evidence.
+  - `private/archive/`: retired ledgers and agents.
+- Worktrees: symlink `private` to the main checkout's `private/` so every session writes to one copy.
 - Do not paste personal email, phone or address into public repos, issues or PRs.
 
 ## 6. Ledger
