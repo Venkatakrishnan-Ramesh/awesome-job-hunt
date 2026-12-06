@@ -38,3 +38,26 @@ def test_stats_counts_by_status_and_channel(tmp_path: Path):
 
 def test_load_missing_file_is_empty(tmp_path: Path):
     assert load(tmp_path / "none.csv") == []
+
+
+def test_render_html_escapes_and_lists_every_row(tmp_path: Path):
+    from jobhunt.tracker import render_html
+
+    apps = [
+        Application(company="Acme <script>", role="Founding Eng", channel="email", status="applied", date="2026-12-01"),
+        Application(company="Beta", role="SWE", channel="linkedin", status="rejected", date="2026-12-03", link="https://x.test/j"),
+    ]
+    page = render_html(apps)
+    assert "Acme <script>" not in page
+    assert "Acme &lt;script&gt;" in page
+    assert page.index("Beta") < page.index("Acme"), "newest first"
+    assert 'href="https://x.test/j"' in page
+    assert ">2<" in page or "2 tracked" in page
+
+
+def test_cli_add_accepts_explicit_date(tmp_path: Path):
+    from jobhunt.tracker import main
+
+    db = tmp_path / "apps.csv"
+    assert main(["--db", str(db), "add", "Old Co", "Eng", "--channel", "email", "--date", "2026-11-30"]) == 0
+    assert load(db)[0].date == "2026-11-30"
