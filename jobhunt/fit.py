@@ -7,6 +7,9 @@ Born from a batch of eight fast rejections: Senior/Lead security roles abroad, n
 asking for hands-on skills the resume did not show. Applicant tracking systems reject that
 combination at the resume screen. The profile lives in facts.json["fit_profile"].
 
+Sponsorship offered only to some candidates ("for exceptional candidates", "case by case") is STRETCH,
+not GO: a role with that wording rejected a GO-rated application the same day.
+
 Exit codes: 0 GO, 1 STRETCH (human decides, prefer a warm intro), 2 SKIP (do not apply cold).
 """
 from __future__ import annotations
@@ -25,6 +28,12 @@ NO_SPONSOR = re.compile(
     r"(right to work|no (?:visa )?sponsorship|unable to sponsor|cannot sponsor|not (?:able to )?sponsor|"
     r"must be (?:eligible|authori[sz]ed) to work|eu citizens? only|existing work permit)", re.I)
 SPONSOR = re.compile(r"(visa sponsorship|sponsor(?:ship)? (?:is )?available|we sponsor|relocation (?:support|package|assistance))", re.I)
+SPONSOR_LINE = re.compile(r"sponsor|relocat|visa", re.I)
+# Sponsorship offered only to some candidates: a screen applicants with 3 years rarely clear.
+RESTRICTED = re.compile(
+    r"(exceptional|exceptionally|outstanding|top (?:talent|candidates?)|top[- ]tier|the right (?:candidate|person|fit)s?|"
+    r"select(?:ed)? candidates?|highly[- ]qualified|case[- ]by[- ]case|limited (?:cases|circumstances)|"
+    r"may be (?:available|offered|considered)|where possible|when possible)", re.I)
 SENIOR_YEARS = 5
 LEVEL_SKIP_GAP = 3  # required years at least this far above yours: skip
 LEVEL_STRETCH_GAP = 1
@@ -69,6 +78,9 @@ def _visa(title: str, jd: str, location: str, p: Profile) -> tuple[list[str], li
         return [], []
     if NO_SPONSOR.search(jd):
         return ["requires existing work authorization; you need sponsorship"], []
+    restricted = [ln for ln in jd.splitlines() if SPONSOR_LINE.search(ln) and RESTRICTED.search(ln)]
+    if restricted:
+        return [], ["sponsorship is restricted ('" + restricted[0].strip()[:80] + "'); expect to need a strong edge or a warm intro"]
     if SPONSOR.search(jd):
         return [], []
     if SENIOR_TITLES.search(title + " "):

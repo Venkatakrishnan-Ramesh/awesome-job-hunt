@@ -50,3 +50,40 @@ def test_abroad_silent_on_visa_is_stretch():
     r = assess("Security Engineer", jd, ME, location="Dublin, Ireland")
     assert r.verdict == "STRETCH"
     assert any("visa" in x.lower() for x in r.reasons)
+
+
+def test_sponsorship_only_for_exceptional_candidates_is_stretch():
+    jd = "Machine Learning Engineer. 2+ years of Python.\nVisa sponsorship available for exceptional candidates"
+    r = assess("Machine Learning Engineer", jd, ME, location="Pittsburgh, USA")
+    assert r.verdict == "STRETCH"
+    assert any("restricted" in x.lower() for x in r.reasons)
+
+
+def test_conditional_sponsorship_phrasings_are_stretch():
+    for line in (
+        "We sponsor visas for the right candidate.",
+        "Sponsorship may be available in limited cases.",
+        "Visa sponsorship is considered on a case-by-case basis.",
+        "Relocation support for top talent.",
+    ):
+        r = assess("Security Engineer", f"Security Engineer. 2+ years.\n{line}", ME, location="Dublin, Ireland")
+        assert r.verdict == "STRETCH", (line, r.reasons)
+        assert any("restricted" in x.lower() for x in r.reasons), line
+
+
+def test_restricted_sponsorship_does_not_override_no_sponsor_skip():
+    jd = "Security Engineer. 2+ years. No visa sponsorship. Relocation support for top talent."
+    r = assess("Security Engineer", jd, ME, location="Dublin, Ireland")
+    assert r.verdict == "SKIP"
+
+
+def test_restricted_sponsorship_at_home_country_is_ignored():
+    jd = "Security Engineer. 2+ years. Visa sponsorship available for exceptional candidates."
+    r = assess("Security Engineer", jd, ME, location="Bengaluru, India")
+    assert r.verdict == "GO", r.reasons
+
+
+def test_unconditional_sponsorship_stays_go():
+    for line in ("Visa sponsorship available.", "We sponsor visas.", "Visa sponsorship available for all hires."):
+        r = assess("Security Engineer", f"Security Engineer. 2+ years.\n{line}", ME, location="Dublin, Ireland")
+        assert r.verdict == "GO", (line, r.reasons)
