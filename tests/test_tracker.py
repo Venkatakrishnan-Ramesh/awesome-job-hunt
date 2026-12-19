@@ -61,3 +61,69 @@ def test_cli_add_accepts_explicit_date(tmp_path: Path):
     db = tmp_path / "apps.csv"
     assert main(["--db", str(db), "add", "Old Co", "Eng", "--channel", "email", "--date", "2026-11-30"]) == 0
     assert load(db)[0].date == "2026-11-30"
+
+
+def _apps():
+    return [
+        Application(company="Old Outreach", role="Eng", channel="linkedin", status="outreach", date="2026-12-01"),
+        Application(company="New Outreach", role="Eng", channel="email", status="outreach", date="2026-12-19"),
+        Application(company="Acme <b>", role="SWE", channel="email", status="applied", date="2026-12-10", link="https://x.test/j", notes="said <i>hi</i>"),
+        Application(company="Nope Inc", role="SWE", channel="ats", status="rejected", date="2026-11-20"),
+    ]
+
+
+def test_kanban_has_a_column_per_status_in_pipeline_order():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    order = [page.index(f'data-col="{s}"') for s in ("drafted", "outreach", "applied", "interview", "offer", "blocked", "rejected", "withdrawn")]
+    assert order == sorted(order)
+
+
+def test_kanban_places_cards_in_their_column_newest_first():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    outreach = page[page.index('data-col="outreach"'):page.index('data-col="applied"')]
+    assert "New Outreach" in outreach and "Old Outreach" in outreach
+    assert outreach.index("New Outreach") < outreach.index("Old Outreach")
+    assert "Acme" not in outreach
+    rejected = page[page.index('data-col="rejected"'):]
+    assert "Nope Inc" in rejected
+
+
+def test_kanban_escapes_values_and_links_role():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    assert "Acme <b>" not in page and "said <i>hi</i>" not in page
+    assert "Acme &lt;b&gt;" in page
+    assert 'href="https://x.test/j"' in page
+
+
+def test_kanban_flags_stale_outreach_and_applied_only():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    new = page[page.index("New Outreach"):page.index("Old Outreach")]
+    assert "follow up" not in new.lower()
+    old = page[page.index("Old Outreach"):page.index('data-col="applied"')]
+    assert "follow up" in old.lower()
+    assert "follow up" not in page[page.index("Nope Inc"):].lower(), "closed cards never ask for follow-up"
+
+
+def test_kanban_counts_each_column():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    assert 'data-col="outreach"' in page and ">2</span>" in page
+
+
+def test_cli_kanban_writes_file(tmp_path: Path):
+    from jobhunt.tracker import main
+
+    db = tmp_path / "apps.csv"
+    add(db, Application(company="Zed", role="SWE", channel="email", status="applied", date="2026-12-01"))
+    out = tmp_path / "board.html"
+    assert main(["--db", str(db), "kanban", "--out", str(out)]) == 0
+    assert "Zed" in out.read_text()

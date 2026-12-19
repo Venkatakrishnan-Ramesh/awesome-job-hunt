@@ -14,7 +14,7 @@ Agents (Claude Code, Codex) follow [AGENTS.md](AGENTS.md); humans approve anythi
 | `scout/` | Finds startup founders hiring engineers: YC company pages (founders, LinkedIn/X, roles, pay, visa) and HN "Who is hiring" posts that mention founding engineers. Polite: stdlib only, 1 request/second, disk cache. |
 | `jobhunt/claims.py` | Evidence gate. Flags banned claims (unverified numbers, planned-only work) and subjects missing their scope qualifier (a pilot written as production). Exit 1 on findings. |
 | `jobhunt/fit.py` | Fit gate run before every application: GO / STRETCH / SKIP from required years, Senior/Lead titles, visa sponsorship and skill gaps in your profile. SKIP means no cold apply. |
-| `jobhunt/tracker.py` | CSV ledger of applications and outreach: `add` (with `--date` for backfills), `list`, `stats`, `html` (self-contained filterable page). Rejects duplicates and unknown statuses. |
+| `jobhunt/tracker.py` | CSV ledger of applications and outreach: `add` (with `--date` for backfills), `list`, `stats`, `html` (self-contained filterable page), `kanban` (one lane per status, live search and channel filter, follow-up flag after 7 days). Rejects duplicates and unknown statuses. |
 | `resume/` | One-page, single-column, ATS-safe HTML template plus `render.sh`, which runs the claims check, renders with WeasyPrint, and fails unless the PDF is exactly one page with extractable text. |
 | `facts/facts.example.json` | Schema for your verified facts and claim rules. Copy to `private/facts.json`. |
 | `private/` | Gitignored. Your real facts, resumes, tracker and drafts live here. |
@@ -34,6 +34,7 @@ python3 -m jobhunt.fit jd.txt --title "Security Engineer II" --location "Bengalu
 python3 -m jobhunt.tracker add "Acme" "Founding Engineer" --channel yc-waas --status applied
 python3 -m jobhunt.tracker stats
 python3 -m jobhunt.tracker html                       # private/tracker.html: filterable table, newest first
+python3 -m jobhunt.tracker kanban                     # private/kanban.html: board by status, stale outreach flagged
 ```
 
 Requirements: Python 3.10+, `uv` (for WeasyPrint without a global install), `poppler` (`pdfinfo`, `pdftotext`).
