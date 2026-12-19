@@ -127,3 +127,20 @@ def test_cli_kanban_writes_file(tmp_path: Path):
     out = tmp_path / "board.html"
     assert main(["--db", str(db), "kanban", "--out", str(out)]) == 0
     assert "Zed" in out.read_text()
+
+
+def test_kanban_marks_empty_lanes_so_they_can_shrink():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    lane = lambda s: page[page.index(f'data-col="{s}"') - 40:page.index(f'data-col="{s}"') + 40]
+    assert "is-empty" in lane("interview") and "is-empty" in lane("offer")
+    assert "is-empty" not in lane("outreach") and "is-empty" not in lane("rejected")
+
+
+def test_kanban_fits_all_lanes_without_forced_horizontal_scroll():
+    from jobhunt.tracker import render_kanban
+
+    page = render_kanban(_apps(), today="2026-12-20")
+    assert "flex:0 0 286px" not in page, "fixed-width lanes push Rejected off-screen"
+    assert "flex:1 1" in page

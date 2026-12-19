@@ -151,14 +151,16 @@ h1{font:400 34px/1.05 "Noto Serif",Georgia,serif;margin:0;letter-spacing:-.01em}
 .chip{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font:12px ui-monospace,"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .board{display:flex;gap:14px;align-items:flex-start;max-width:1500px;margin:0 auto;padding:8px 20px 40px;overflow-x:auto}
-.lane{flex:0 0 286px;background:var(--lane);border-radius:10px;border-top:4px solid var(--c);max-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.lane{flex:1 1 200px;min-width:168px;background:var(--lane);border-radius:10px;border-top:4px solid var(--c);max-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.lane.is-empty{flex:0 0 124px;min-width:124px}
+.lane.is-empty .empty{padding:10px 6px;font-size:11px}
 .lane h2{margin:0;padding:12px 14px 2px;font:700 13px ui-monospace,"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.09em;display:flex;justify-content:space-between;align-items:baseline}
 .lane h2 .n{font-variant-numeric:tabular-nums;color:var(--c)}
 .lane p.hint{margin:0;padding:0 14px 10px;color:var(--muted);font-size:12px}
-.cards{padding:0 10px 12px;overflow-y:auto;display:grid;gap:8px}
-.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;transition:transform .12s ease}
+.cards{padding:0 10px 12px;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-width:0;overflow-wrap:anywhere;transition:transform .12s ease}
 .card:hover{transform:translateY(-1px)}
-.card .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:11px ui-monospace,"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.card .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;color:var(--muted);font:11px ui-monospace,"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
 .card h3{margin:4px 0 0;font:600 15px/1.25 "Noto Serif",Georgia,serif}
 .card .role{margin:2px 0 0;color:var(--muted)}
 .card a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
@@ -167,7 +169,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--muted);font-size:12px}
 details p{margin:6px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .empty{padding:14px;color:var(--muted);font-size:12px;text-align:center}
 [hidden]{display:none!important}
-@media (max-width:720px){.board{flex-direction:column;overflow-x:visible}.lane{flex:1 1 auto;width:100%;max-height:none}}
+@media (max-width:720px){.board{flex-direction:column;overflow-x:visible}.lane,.lane.is-empty{flex:1 1 auto;width:100%;max-height:none}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 """
 
@@ -219,7 +221,7 @@ def render_kanban(apps: list[Application], today: str | None = None) -> str:
         mine = sorted((a for a in apps if a.status == status), key=lambda x: x.date, reverse=True)
         cards = "".join(_card(a, today) for a in mine)
         lanes.append(
-            f'<section class="lane" data-col="{status}" style="--c:{STATUS_COLORS[status]}">'
+            f'<section class="lane{" is-empty" if not mine else ""}" data-col="{status}" style="--c:{STATUS_COLORS[status]}">'
             f'<h2>{title} <span class="n">{len(mine)}</span></h2><p class="hint">{hint}</p>'
             f'<div class="cards">{cards}<div class="empty"{" hidden" if mine else ""}>Nothing here</div></div></section>'
         )
